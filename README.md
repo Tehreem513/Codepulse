@@ -167,7 +167,7 @@ npm test -- --run
 Here’s the latest result:
 
 Test Files  1 passed
-Tests       2 passed
+Tests       7 passed
 
 ## Production Build
 
