@@ -1,280 +1,366 @@
 # CodePulse
 
-AI-powered code change intelligence for frontend developers.
+AI-powered frontend code change intelligence that helps developers understand potential risks before their changes reach production.
 
-CodePulse helps frontend developers flag technical risks in their code before anything goes live. It uses AI to scan your frontend code for issues with security, accessibility, performance, and migration compatibility. Then it gives you a risk score, details what it found, and offers practical suggestions.
+## Project Brief
 
-## Project Overview
+CodePulse solves the problem of frontend developers not having a fast, structured way to assess the risk of a code change before it reaches production — normally this requires a senior reviewer's manual judgment. It's built for frontend developers and small engineering teams who want an AI-assisted "second pair of eyes" before opening a pull request. I chose this idea because code review is often a bottleneck in fast-moving teams, and I wanted to explore whether AI could meaningfully assist with technical risk assessment (security, accessibility, performance) rather than just generating code.
 
-Reviewing frontend code can eat up time—especially when you have to check changes from lots of technical angles.
+## Live Application
 
-CodePulse acts as a pre-review tool. The AI digs into your code and calls out potential problems early, so you catch them before they make it to production.
+🔗 **Live URL:** https://codepulse-90t7x30zc-fatima-team1.vercel.app/
 
-The idea isn’t to create yet another generic chatbot. CodePulse is about speeding up the frontend workflow, making it easy for developers to check a code change and instantly see what’s risky.
+The application is deployed on [Vercel/Netlify — apna platform likhein] and is fully functional — not a mockup. You can paste a frontend code diff and receive a real-time AI analysis.
 
-## Features
+## AI Integration Explained
 
-* AI-powered frontend code analysis
-* Overall risk score (0–100)
-* Security checks
-* Accessibility checks
-* Performance checks
-* Migration and compatibility checks
-* Detailed findings and suggestions
-* Input validation
-* 20,000-character code limit
-* Handles loading and errors
-* Responsive UI
-* Accessible controls and feedback
-* Production deployment with Vercel
+CodePulse uses the **Google Gemini API** (via `@google/genai`) to analyze pasted frontend code changes.
 
-## Tech Stack
+**How it fits:** When a user submits a code diff, the Next.js API route (`/api/analyze`) sends the code to Gemini with a structured prompt instructing it to return a JSON object containing an overall risk score, and categorized findings across security, accessibility, performance, and migration/compatibility concerns.
 
-* Next.js
-* React
-* TypeScript
-* Tailwind CSS
-* Google Gemini API
-* Vitest
-* Git & GitHub
-* Vercel
+**Why this approach:** Rather than a free-form chatbot response, the prompt explicitly requests structured JSON output so the UI can render consistent, actionable cards (risk level, category, recommendation) instead of unpredictable prose. This makes the AI's output directly usable in a developer workflow rather than just informative text.
 
-## Getting Started
+**Prompt design (summary):** The prompt instructs Gemini to act as a senior frontend code reviewer, evaluate the diff strictly across the five categories above, and respond only in valid JSON matching a fixed schema — no markdown, no extra commentary. A post-processing step strips any stray markdown fences before parsing, since Gemini occasionally wraps JSON in ```json blocks.
+/////////////////////////////
 
-### Prerequisites
+## Known Limitations & Future Improvements
 
-Make sure you have Node.js installed.
+**Known Limitations:**
+* Analysis quality depends on the Gemini model's output and may occasionally miss edge cases in very large diffs.
+* No persistent history — each analysis is stateless and not saved between sessions.
+* Only supports pasted code, not direct GitHub PR/repo integration.
+* Rate limiting on the Gemini API is not currently handled with a queue or retry mechanism.
 
-### Installation
-
-Clone the repo and install the dependencies:
-
-npm install
-
-### Environment Variables
-
-Set up your `.env.local` file in the project root, and add your Gemini API key:
-
-GEMINI_API_KEY=my_gemini_api_key
-
-(Plug in your real API key—not the example above.)
-
-**Never commit your real API key to GitHub.**
-
-### Start the Development Server
-
-npm run dev
-
-Then head to http://localhost:3000 in your browser.
-
-## Architecture Overview
-
-The app uses the Next.js App Router.
-
-CodePulse
-├── src/
-│   └── app/
-│       ├── page.tsx
-│       ├── analyze/
-│       │   ├── page.tsx
-│       │   └── page.test.tsx
-│       └── api/
-│           └── analyze/
-│               └── route.ts
-├── public/
-├── package.json
-├── README.md
-├── vitest.config.ts
-└── vitest.setup.ts
-
-### Main Parts
-
-**Dashboard (`/`)**
-
-This is where CodePulse drops you when you open it. Use the navigation to jump into code analysis.
-
-**Analyze Page (`/analyze`)**
-
-Paste your frontend code here to get it reviewed. Handles input validation, shows you when it's loading or errors out, and displays the AI’s findings.
-
-**Analysis API (`/api/analyze`)**
-
-Takes submitted frontend code, sends it to Gemini (on the server side), and returns a structured analysis.
-
-**Tests**
-
-Vitest handles automated testing—especially for the Analyze page.
-
-## AI Integration
-
-AI sits at the heart of CodePulse.
-
-When you submit code for review, it goes to the backend route, where the Gemini API analyzes it in four areas:
-
-* Security
-* Accessibility
-* Performance
-* Migration compatibility
-
-The AI sends back structured info—risk level, overall score, detailed category results, findings, and recommendations. This makes it easy to show the results on the frontend without confusion.
-
-It’s important to note: CodePulse helps you review code. It doesn’t change or deploy anything on its own.
-
-## Error Handling & Resilience
-
-CodePulse anticipates and handles issues like:
-
-* Empty code submissions
-* Submissions over 20,000 characters
-* Failed API requests
-* Invalid or incomplete AI responses
-* Missing AI configuration
-* Loading feedback during analysis
-
-If something breaks, you’ll see a clear error message—not just a blank or frozen screen.
-
-To avoid hiccups, the Analyze button is disabled while analysis runs, so you don't accidentally submit multiple times.
-
-## Accessibility
-
-Accessibility was a priority throughout.
-
-You’ll find:
-
-* Semantic HTML (screen-reader friendly)
-* Accessible form controls
-* Clear labels and instructions
-* Keyboard navigation for controls
-* Visible status and error messages
-* Good text contrast
-* Layouts that work at any size
-
-We also ran the production app through Chrome Lighthouse for audits.
-
-## Testing
-
-Vitest powers the automated tests.
-
-Tests focus on the Analyze page. Currently they:
-
-* Check that the analysis page renders properly
-* Show an error if you try to analyze empty code
-
-Run tests with:
-
-npm test -- --run
-
-Here’s the latest result:
-
-Test Files  1 passed
-Tests       7 passed
-
-## Production Build
-
-The production build was checked by running:
-
-npm run build
-
-Next.js finished successfully—TypeScript compilation, page generation, route optimization, all done right.
-
-Main routes:
-
-/
- /analyze
- /api/analyze
-
-## Performance & Accessibility Audit
-
-The production app was tested with Chrome Lighthouse on both mobile and desktop.
-
-### Recent Lighthouse Scores
-
-| Category       |  Mobile | Desktop |
-| -------------- | ------: | ------: |
-| Performance    |  **85** | **100** |
-| Accessibility  |  **95** |  **95** |
-| Best Practices | **100** | **100** |
-| SEO            | **100** | **100** |
-
-We made a few tweaks based on accessibility feedback—better text contrast and readability.
-
-Lighthouse scores sometimes fluctuate—things like device type, network, browser, or caching can change results.
-
-## Deployment
-
-CodePulse ships to production with Vercel.
-
-### Production URL
-
-https://codepulse-alpha.vercel.app/
-
-### Deployment Verification
-
-Production was verified by:
-
-* Opening the live dashboard
-* Visiting the Analyze page
-* Submitting frontend code for review
-* Confirming Gemini AI runs the analysis
-* Checking risk scores and category breakdowns
-* Reviewing findings and suggestions
-* Testing error messages
-* Running Lighthouse audits
+**Future Improvements:**
+* Add GitHub PR integration to analyze diffs directly from a pull request URL.
+* Persist analysis history per user/session.
+* Add retry-with-backoff for Gemini API rate limits.
+* Expand test coverage to include the API route (`route.ts`) in addition to the Analyze page.
 
 ## Deployment Checklist
 
-* [x] Build runs successfully
-* [x] TypeScript compiles with no errors
-* [x] Tests pass
-* [x] AI analysis flow works locally
-* [x] AI analysis flow works in production
-* [x] Handles errors
-* [x] Handles loading state
-* [x] Responsive interface works
-* [x] Passed Lighthouse audit
-* [x] Live deployment finished
-* [x] URL checked
-* [x] Env vars correctly set in production
+- [x] Application builds successfully with `npm run build`
+- [x] Environment variables (`GEMINI_API_KEY`) configured in Vercel/hosting dashboard, not committed to git
+- [x] `.env.local` excluded via `.gitignore`
+- [x] Production build tested locally with `npm run start` before deploy
+- [x] All tests passing before deploy (7/7)
+- [x] Lighthouse scores checked on production build (not dev server)
+- [x] Error states manually tested (invalid/empty input, simulated API failure)
+- [x] Live URL verified working after deploy
 
-## Security Considerations
+**Signed off by:** Tehreem — [27-08-2026]
 
-The Gemini API key stays in an environment variable—never checked into the repo.
+## How It Fails Safely
 
-All AI requests go through the server. The API key never touches the frontend.
+* **Empty/invalid input:** The Analyze button is disabled and a validation message is shown if the code field is empty.
+* **API failure (network/server error):** A clear error message is displayed instead of a blank or frozen screen, and the user can retry without reloading the page.
+* **Missing/invalid API key:** The API route returns a structured error response, which the UI surfaces as a user-friendly message rather than a raw stack trace.
+* **Malformed AI response:** If Gemini's response isn't valid JSON after cleanup, the app catches the parsing error and shows a generic "analysis failed, please try again" message rather than crashing.
 
-CodePulse offers advice but doesn’t change or deploy your code.
+## Rollback Plan & Monitoring
 
-## Known Limitations
+**Rollback:** Deployment is managed via Vercel, which keeps a history of all previous deployments. If a new deploy introduces a critical bug, rollback is done by re-promoting the last known-good deployment from the Vercel dashboard (or redeploying from the last stable commit on `main`) — no manual server steps required.
 
-* AI quality depends on Gemini’s performance
-* Recommendations are meant to guide, not to trust blindly; always double-check as a developer
-* Analysis history isn’t saved yet
-* Tests focus on the Analyze page, not full end-to-end coverage yet
-* Lighthouse scores vary with testing setup
+**Monitoring:** Currently monitored manually via Vercel's built-in deployment logs and runtime error logs. 
 
-## Future Improvements
+## Overview
 
-* Add history and saved reports
-* Add authentication
-* Show more detailed, code-level findings
-* Add more accessibility checks
-* Grow unit and integration tests
-* Add full end-to-end test coverage
-* Add production monitoring and error tracking
-* Broaden support for more languages and frameworks
+CodePulse analyzes frontend code changes using AI and provides a structured assessment across important engineering areas.
 
-## Rollback Plan
+It helps developers identify potential:
 
-If an update breaks something, you can roll back to the last working deployment with Vercel.
+* Technical risks
+* Security concerns
+* Accessibility issues
+* Performance concerns
+* Migration and compatibility risks
 
-With a Git workflow, just revert to the last good commit and redeploy.
+The goal is to make code review faster, clearer, and more actionable.
+
+## Features
+
+### AI Code Analysis
+
+Paste a frontend code change and receive an AI-powered analysis with an overall risk level and score.
+
+### Risk Assessment
+
+CodePulse provides an overall assessment of the potential risk associated with a code change.
+
+### Security Analysis
+
+Identifies potential security concerns that may need attention.
+
+### Accessibility Analysis
+
+Highlights accessibility-related concerns and usability improvements.
+
+### Performance Analysis
+
+Identifies changes that could introduce unnecessary performance costs.
+
+### Migration Analysis
+
+Highlights compatibility and future migration considerations.
+
+### Structured Recommendations
+
+Analysis results include findings and actionable recommendations to help developers make safer decisions.
+
+### Error & Loading States
+
+The application provides clear feedback while an analysis is running and handles failed API requests gracefully.
+
+## Tech Stack
+
+* Next.js 16
+* React 19
+* TypeScript
+* Tailwind CSS
+* Google Gemini API via `@google/genai`
+* Vitest
+* React Testing Library
+* Testing Library Jest DOM
+
+## Project Structure
+
+```text
+Codepulse/
+├── src/
+│   └── app/
+│       ├── analyze/
+│       │   ├── page.tsx
+│       │   └── page.test.tsx
+│       ├── api/
+│       │   └── analyze/
+│       │       └── route.ts
+│       ├── globals.css
+│       ├── layout.tsx
+│       └── page.tsx
+├── vitest.config.ts
+├── vitest.setup.ts
+├── next.config.ts
+├── package.json
+└── README.md
+```
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Tehreem513/Codepulse.git
+cd Codepulse
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure the environment
+
+Create a `.env.local` file in the project root:
+
+```env
+GEMINI_API_KEY=my_api_key
+```
+
+Do not commit `.env.local` or expose the API key publicly.
+
+### 4. Run the development server
+
+```bash
+npm run dev
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+## Available Scripts
+
+### Development
+
+```bash
+npm run dev
+```
+
+Starts the Next.js development server.
+
+### Production Build
+
+```bash
+npm run build
+```
+
+Creates a production build of the application.
+
+### Production Server
+
+```bash
+npm run start
+```
+
+Starts the production server after a successful build.
+
+### Lint
+
+```bash
+npm run lint
+```
+
+Runs ESLint to check the codebase for linting issues.
+
+### Tests
+
+```bash
+npm run test
+```
+
+Runs the Vitest test suite.
+
+## Testing
+
+CodePulse includes automated tests for the Analyze page using Vitest and React Testing Library.
+
+The test coverage includes:
+
+* Rendering the analysis page
+* Empty code validation
+* Code input handling
+* Loading state
+* Successful API response
+* API failure handling
+* Resetting the analysis result
+
+### Test Results
+
+All automated tests are currently passing:
+
+```text
+Test Files  1 passed (1)
+Tests       7 passed (7)
+```
+
+The test suite completed successfully with **7/7 tests passing**.
+
+## Reflection
+
+### What was hardest?
+
+The hardest part was getting the AI to return **consistent, structured JSON**.
+
+Gemini sometimes added markdown fences (` ```json `) or extra text around the response, which could break the `JSON.parse()` call. I added a cleanup step to strip those fences and ensure the response is processed as valid JSON.
+
+Another tricky part was **error handling**. I had to consider different failure cases, including empty input, oversized code, API failures, and a missing API key. The goal was to make sure users always received a clear error message instead of a blank or frozen screen.
+
+### What would I do differently next time?
+
+I would start with a simpler UI and add the dark theme and visual polish later.
+
+I spent a significant amount of time on styling and animations before the core functionality was fully solid. Next time, I would build the **API and tests first**, then focus on UI improvements. This would help me get a working product sooner and iterate more efficiently.
+
+### One thing that surprised me?
+
+I didn't realize how much difference a **good error message** can make.
+
+Users don't just need to know that something failed — they need to understand what happened and what they can do next. Adding clear, actionable error states made the application feel more professional and trustworthy.
+
+
+## Performance & Quality
+
+The application was tested using Google Lighthouse on both mobile and desktop configurations.
+
+### Mobile Lighthouse Results
+
+| Category       | Score |
+| -------------- | ----: |
+| Performance    |    88 |
+| Accessibility  |   100 |
+| Best Practices |   100 |
+| SEO            |   100 |
+
+### Desktop Lighthouse Results
+
+| Category       | Score |
+| -------------- | ----: |
+| Performance    |   100 |
+| Accessibility  |   100 |
+| Best Practices |   100 |
+| SEO            |   100 |
+
+The mobile Performance score meets the project requirement of **85 or higher**.
+
+Both mobile and desktop testing achieved a **100 Accessibility score**, with no automated WCAG AA violations detected by Lighthouse.
+
+
+## Accessibility
+
+CodePulse follows accessibility-focused practices including:
+
+* Semantic HTML elements
+* Accessible labels for form controls
+* Keyboard-accessible interactive elements
+* Appropriate focus states
+* ARIA attributes where required
+* Clear heading hierarchy
+* Accessible navigation
+
+Lighthouse accessibility testing achieved a score of **100**.
+
+
+## Security
+
+The Gemini API key is kept server-side through the Next.js API route.
+
+Environment variables are excluded from version control through `.gitignore`.
+
+The project does not expose the API key to the client-side interface.
+
+## AI Analysis Flow
+
+The analysis workflow is:
+
+```text
+Frontend Code Change
+        ↓
+   Analyze Request
+        ↓
+Next.js API Route
+        ↓
+   Gemini AI Analysis
+        ↓
+Structured Analysis Result
+        ↓
+Risk + Categories + Findings
+        ↓
+Recommendations
+```
 
 ## Repository
 
-Find the code on GitHub:
+GitHub:
 
 https://github.com/Tehreem513/Codepulse
 
+## Project Status
+
+CodePulse is a functional AI-enhanced frontend application with:
+
+* AI-powered code analysis
+* Structured risk assessment
+* Error handling
+* Loading states
+* Automated tests
+* Accessibility validation
+* Lighthouse performance testing
+* Production build support
+
 ## License
 
-Developed as a frontend capstone project.
+This project was created as a frontend engineering project and is intended for educational and portfolio purposes.
+
