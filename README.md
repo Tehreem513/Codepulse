@@ -2,23 +2,31 @@
 
 AI-powered code change intelligence for frontend developers.
 
-## Project Brief
+CodePulse helps frontend developers flag technical risks in their code before anything goes live. It uses AI to scan your frontend code for issues with security, accessibility, performance, and migration compatibility. Then it gives you a risk score, details what it found, and offers practical suggestions.
 
-CodePulse helps frontend developers review code changes before they reach production. It uses AI to identify potential technical risks across security, accessibility, performance, and migration compatibility, then provides a risk score, findings, and practical recommendations. I chose this idea because reviewing frontend changes manually can be time-consuming, and an AI-assisted pre-review can help developers catch common concerns earlier.
+## Project Overview
+
+Reviewing frontend code can eat up time—especially when you have to check changes from lots of technical angles.
+
+CodePulse acts as a pre-review tool. The AI digs into your code and calls out potential problems early, so you catch them before they make it to production.
+
+The idea isn’t to create yet another generic chatbot. CodePulse is about speeding up the frontend workflow, making it easy for developers to check a code change and instantly see what’s risky.
 
 ## Features
 
 * AI-powered frontend code analysis
-* Overall risk score from 0–100
-* Security analysis
-* Accessibility analysis
-* Performance analysis
-* Migration/compatibility analysis
-* Findings and recommendations
-* Input validation and character limit
-* Loading and error states
-* Responsive interface
-* Accessible form controls and status messages
+* Overall risk score (0–100)
+* Security checks
+* Accessibility checks
+* Performance checks
+* Migration and compatibility checks
+* Detailed findings and suggestions
+* Input validation
+* 20,000-character code limit
+* Handles loading and errors
+* Responsive UI
+* Accessible controls and feedback
+* Production deployment with Vercel
 
 ## Tech Stack
 
@@ -26,10 +34,10 @@ CodePulse helps frontend developers review code changes before they reach produc
 * React
 * TypeScript
 * Tailwind CSS
-* Claude/LLM API
+* Google Gemini API
 * Vitest
-* Vite
 * Git & GitHub
+* Vercel
 
 ## Getting Started
 
@@ -39,39 +47,30 @@ Make sure you have Node.js installed.
 
 ### Installation
 
-Clone the repository and install dependencies:
+Clone the repo and install the dependencies:
 
-```bash
 npm install
-```
 
 ### Environment Variables
 
-Create a `.env.local` file in the project root and add the required AI API key:
+Set up your `.env.local` file in the project root, and add your Gemini API key:
 
-```env
-ANTHROPIC_API_KEY=your_api_key_here
-```
+GEMINI_API_KEY=my_gemini_api_key
 
-Never commit your real API key to GitHub.
+(Plug in your real API key—not the example above.)
 
-### Run the Development Server
+**Never commit your real API key to GitHub.**
 
-```bash
+### Start the Development Server
+
 npm run dev
-```
 
-Open:
-
-```text
-http://localhost:3000
-```
+Then head to http://localhost:3000 in your browser.
 
 ## Architecture Overview
 
-The application uses the Next.js App Router.
+The app uses the Next.js App Router.
 
-```text
 CodePulse
 ├── src/
 │   └── app/
@@ -84,166 +83,198 @@ CodePulse
 │               └── route.ts
 ├── public/
 ├── package.json
-└── README.md
-```
+├── README.md
+├── vitest.config.ts
+└── vitest.setup.ts
 
 ### Main Parts
 
 **Dashboard (`/`)**
 
-Provides the main CodePulse landing experience and navigation.
+This is where CodePulse drops you when you open it. Use the navigation to jump into code analysis.
 
 **Analyze Page (`/analyze`)**
 
-Provides the code input interface, loading state, error handling, and AI analysis results.
+Paste your frontend code here to get it reviewed. Handles input validation, shows you when it's loading or errors out, and displays the AI’s findings.
 
 **Analysis API (`/api/analyze`)**
 
-Receives the submitted frontend code, sends it to the configured AI model, and returns structured analysis data to the frontend.
+Takes submitted frontend code, sends it to Gemini (on the server side), and returns a structured analysis.
 
 **Tests**
 
-Vitest is used to verify important behavior of the Analyze page.
+Vitest handles automated testing—especially for the Analyze page.
 
 ## AI Integration
 
-AI is the core intelligence layer of CodePulse rather than a chatbot feature.
+AI sits at the heart of CodePulse.
 
-When a user submits frontend code, the application sends the code to the backend analysis route. The backend uses an LLM to evaluate the change across four areas:
+When you submit code for review, it goes to the backend route, where the Gemini API analyzes it in four areas:
 
 * Security
 * Accessibility
 * Performance
 * Migration compatibility
 
-The model is instructed to return structured analysis containing:
+The AI sends back structured info—risk level, overall score, detailed category results, findings, and recommendations. This makes it easy to show the results on the frontend without confusion.
 
-* Overall risk level
-* Overall score
-* Category scores
-* Category summaries
-* Findings
-* Recommendations
-
-This structured response allows the frontend to display consistent analysis results instead of showing an unstructured AI response.
-
-The AI is used to assist developers with code review and decision-making. CodePulse does not automatically modify or deploy user code.
+It’s important to note: CodePulse helps you review code. It doesn’t change or deploy anything on its own.
 
 ## Error Handling & Resilience
 
-CodePulse handles several common failure cases:
+CodePulse anticipates and handles issues like:
 
-* Empty code submission
-* Code exceeding the 20,000-character limit
+* Empty code submissions
+* Submissions over 20,000 characters
 * Failed API requests
-* Invalid or unsuccessful AI responses
-* Loading states while analysis is running
+* Invalid or incomplete AI responses
+* Missing AI configuration
+* Loading feedback during analysis
 
-Users receive a visible error message when an analysis cannot be completed.
+If something breaks, you’ll see a clear error message—not just a blank or frozen screen.
 
-The application also disables the analysis button while a request is in progress to prevent accidental duplicate submissions.
+To avoid hiccups, the Analyze button is disabled while analysis runs, so you don't accidentally submit multiple times.
+
+## Accessibility
+
+Accessibility was a priority throughout.
+
+You’ll find:
+
+* Semantic HTML (screen-reader friendly)
+* Accessible form controls
+* Clear labels and instructions
+* Keyboard navigation for controls
+* Visible status and error messages
+* Good text contrast
+* Layouts that work at any size
+
+We also ran the production app through Chrome Lighthouse for audits.
 
 ## Testing
 
-The project uses Vitest for testing.
+Vitest powers the automated tests.
 
-Current tests cover the Analyze page and include:
+Tests focus on the Analyze page. Currently they:
 
-* Rendering the code analysis page
-* Showing an error when the user attempts to analyze empty code
+* Check that the analysis page renders properly
+* Show an error if you try to analyze empty code
 
-Run the test suite with:
+Run tests with:
 
-```bash
 npm test -- --run
-```
 
-Current test result:
+Here’s the latest result:
 
-```text
 Test Files  1 passed
 Tests       2 passed
-```
 
 ## Production Build
 
-The production build has been verified successfully with:
+The production build was checked by running:
 
-```bash
 npm run build
-```
 
-The Next.js production build completes successfully without TypeScript compilation errors.
+Next.js finished successfully—TypeScript compilation, page generation, route optimization, all done right.
 
-## Performance & Accessibility
+Main routes:
 
-The application was audited using Chrome Lighthouse in a mobile-emulated environment.
+/
+ /analyze
+ /api/analyze
 
-Latest audit results:
+## Performance & Accessibility Audit
 
-| Category       | Score |
-| -------------- | ----: |
-| Performance    |    94 |
-| Accessibility  |    95 |
-| Best Practices |   100 |
-| SEO            |   100 |
+The production app was tested with Chrome Lighthouse on both mobile and desktop.
 
-The application was improved based on Lighthouse accessibility findings, including improving text contrast for better readability.
+### Recent Lighthouse Scores
 
-Performance was also improved during the audit process, with the latest Performance score reaching 94.
+| Category       |  Mobile | Desktop |
+| -------------- | ------: | ------: |
+| Performance    |  **85** | **100** |
+| Accessibility  |  **95** |  **95** |
+| Best Practices | **100** | **100** |
+| SEO            | **100** | **100** |
+
+We made a few tweaks based on accessibility feedback—better text contrast and readability.
+
+Lighthouse scores sometimes fluctuate—things like device type, network, browser, or caching can change results.
 
 ## Deployment
 
-The application is designed for deployment with platforms that support Next.js, such as Vercel.
+CodePulse ships to production with Vercel.
 
-Before deployment:
+### Production URL
 
-* Confirm environment variables are configured
-* Run the test suite
-* Run the production build
-* Verify the main dashboard
-* Verify the analysis page
-* Test the AI analysis flow
-* Test error states
-* Run a Lighthouse audit
+https://codepulse-alpha.vercel.app/
+
+### Deployment Verification
+
+Production was verified by:
+
+* Opening the live dashboard
+* Visiting the Analyze page
+* Submitting frontend code for review
+* Confirming Gemini AI runs the analysis
+* Checking risk scores and category breakdowns
+* Reviewing findings and suggestions
+* Testing error messages
+* Running Lighthouse audits
 
 ## Deployment Checklist
 
-* [x] Application builds successfully
-* [x] TypeScript compilation passes
+* [x] Build runs successfully
+* [x] TypeScript compiles with no errors
 * [x] Tests pass
 * [x] AI analysis flow works locally
-* [x] Error handling implemented
-* [x] Loading state implemented
-* [x] Responsive interface implemented
-* [x] Lighthouse audit completed
-* [ ] Production deployment completed
-* [ ] Production URL verified
-* [ ] Production environment variables verified
+* [x] AI analysis flow works in production
+* [x] Handles errors
+* [x] Handles loading state
+* [x] Responsive interface works
+* [x] Passed Lighthouse audit
+* [x] Live deployment finished
+* [x] URL checked
+* [x] Env vars correctly set in production
 
-## Rollback Plan
+## Security Considerations
 
-If a production deployment introduces a problem, the previous working deployment can be restored through the deployment platform. For a Git-based deployment workflow, the repository can also be reverted to the last known working commit and redeployed.
+The Gemini API key stays in an environment variable—never checked into the repo.
+
+All AI requests go through the server. The API key never touches the frontend.
+
+CodePulse offers advice but doesn’t change or deploy your code.
 
 ## Known Limitations
 
-* AI analysis depends on the availability and response quality of the configured LLM API.
-* AI recommendations should be reviewed by a developer rather than treated as guaranteed correctness.
-* The current application does not persist analysis history.
-* The current test suite focuses on the Analyze page and does not provide complete end-to-end coverage.
-* Lighthouse scores can vary depending on browser conditions, device emulation, and network settings.
+* AI quality depends on Gemini’s performance
+* Recommendations are meant to guide, not to trust blindly; always double-check as a developer
+* Analysis history isn’t saved yet
+* Tests focus on the Analyze page, not full end-to-end coverage yet
+* Lighthouse scores vary with testing setup
 
 ## Future Improvements
 
-* Add analysis history and saved reports
-* Add authentication for users
-* Add more detailed code-level findings
-* Add additional automated accessibility checks
-* Expand unit and integration test coverage
-* Add end-to-end testing for the complete analysis flow
+* Add history and saved reports
+* Add authentication
+* Show more detailed, code-level findings
+* Add more accessibility checks
+* Grow unit and integration tests
+* Add full end-to-end test coverage
 * Add production monitoring and error tracking
-* Support additional programming languages and frameworks
+* Broaden support for more languages and frameworks
+
+## Rollback Plan
+
+If an update breaks something, you can roll back to the last working deployment with Vercel.
+
+With a Git workflow, just revert to the last good commit and redeploy.
+
+## Repository
+
+Find the code on GitHub:
+
+https://github.com/Tehreem513/Codepulse
 
 ## License
 
-This project was created as a frontend development capstone project.
+Developed as a frontend capstone project.
