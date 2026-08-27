@@ -8,60 +8,9 @@ CodePulse solves the problem of frontend developers not having a fast, structure
 
 ## Live Application
 
-🔗 **Live URL:** https://codepulse-90t7x30zc-fatima-team1.vercel.app/
+🔗 **Live URL:** https://codepulse-alpha.vercel.app/
 
-The application is deployed on [Vercel/Netlify — apna platform likhein] and is fully functional — not a mockup. You can paste a frontend code diff and receive a real-time AI analysis.
-
-## AI Integration Explained
-
-CodePulse uses the **Google Gemini API** (via `@google/genai`) to analyze pasted frontend code changes.
-
-**How it fits:** When a user submits a code diff, the Next.js API route (`/api/analyze`) sends the code to Gemini with a structured prompt instructing it to return a JSON object containing an overall risk score, and categorized findings across security, accessibility, performance, and migration/compatibility concerns.
-
-**Why this approach:** Rather than a free-form chatbot response, the prompt explicitly requests structured JSON output so the UI can render consistent, actionable cards (risk level, category, recommendation) instead of unpredictable prose. This makes the AI's output directly usable in a developer workflow rather than just informative text.
-
-**Prompt design (summary):** The prompt instructs Gemini to act as a senior frontend code reviewer, evaluate the diff strictly across the five categories above, and respond only in valid JSON matching a fixed schema — no markdown, no extra commentary. A post-processing step strips any stray markdown fences before parsing, since Gemini occasionally wraps JSON in ```json blocks.
-/////////////////////////////
-
-## Known Limitations & Future Improvements
-
-**Known Limitations:**
-* Analysis quality depends on the Gemini model's output and may occasionally miss edge cases in very large diffs.
-* No persistent history — each analysis is stateless and not saved between sessions.
-* Only supports pasted code, not direct GitHub PR/repo integration.
-* Rate limiting on the Gemini API is not currently handled with a queue or retry mechanism.
-
-**Future Improvements:**
-* Add GitHub PR integration to analyze diffs directly from a pull request URL.
-* Persist analysis history per user/session.
-* Add retry-with-backoff for Gemini API rate limits.
-* Expand test coverage to include the API route (`route.ts`) in addition to the Analyze page.
-
-## Deployment Checklist
-
-- [x] Application builds successfully with `npm run build`
-- [x] Environment variables (`GEMINI_API_KEY`) configured in Vercel/hosting dashboard, not committed to git
-- [x] `.env.local` excluded via `.gitignore`
-- [x] Production build tested locally with `npm run start` before deploy
-- [x] All tests passing before deploy (7/7)
-- [x] Lighthouse scores checked on production build (not dev server)
-- [x] Error states manually tested (invalid/empty input, simulated API failure)
-- [x] Live URL verified working after deploy
-
-**Signed off by:** Tehreem — [27-08-2026]
-
-## How It Fails Safely
-
-* **Empty/invalid input:** The Analyze button is disabled and a validation message is shown if the code field is empty.
-* **API failure (network/server error):** A clear error message is displayed instead of a blank or frozen screen, and the user can retry without reloading the page.
-* **Missing/invalid API key:** The API route returns a structured error response, which the UI surfaces as a user-friendly message rather than a raw stack trace.
-* **Malformed AI response:** If Gemini's response isn't valid JSON after cleanup, the app catches the parsing error and shows a generic "analysis failed, please try again" message rather than crashing.
-
-## Rollback Plan & Monitoring
-
-**Rollback:** Deployment is managed via Vercel, which keeps a history of all previous deployments. If a new deploy introduces a critical bug, rollback is done by re-promoting the last known-good deployment from the Vercel dashboard (or redeploying from the last stable commit on `main`) — no manual server steps required.
-
-**Monitoring:** Currently monitored manually via Vercel's built-in deployment logs and runtime error logs. 
+The application is deployed on Vercel and is fully functional — not a mockup. You can paste a frontend code diff and receive a real-time AI analysis.
 
 ## Overview
 
@@ -143,6 +92,16 @@ Codepulse/
 ├── package.json
 └── README.md
 ```
+
+## AI Integration Explained
+
+CodePulse uses the **Google Gemini API** (via `@google/genai`) to analyze pasted frontend code changes.
+
+**How it fits:** When a user submits a code diff, the Next.js API route (`/api/analyze`) sends the code to Gemini with a structured prompt instructing it to return a JSON object containing an overall risk score, and categorized findings across security, accessibility, performance, and migration/compatibility concerns.
+
+**Why this approach:** Rather than a free-form chatbot response, the prompt explicitly requests structured JSON output so the UI can render consistent, actionable cards (risk level, category, recommendation) instead of unpredictable prose. This makes the AI's output directly usable in a developer workflow rather than just informative text.
+
+**Prompt design (summary):** The prompt instructs Gemini to act as a senior frontend code reviewer, evaluate the diff strictly across the five categories above, and respond only in valid JSON matching a fixed schema — no markdown, no extra commentary. A post-processing step strips any stray markdown fences before parsing, since Gemini occasionally wraps JSON in ```json blocks.
 
 ## Getting Started
 
@@ -270,7 +229,6 @@ I didn't realize how much difference a **good error message** can make.
 
 Users don't just need to know that something failed — they need to understand what happened and what they can do next. Adding clear, actionable error states made the application feel more professional and trustworthy.
 
-
 ## Performance & Quality
 
 The application was tested using Google Lighthouse on both mobile and desktop configurations.
@@ -297,7 +255,6 @@ The mobile Performance score meets the project requirement of **85 or higher**.
 
 Both mobile and desktop testing achieved a **100 Accessibility score**, with no automated WCAG AA violations detected by Lighthouse.
 
-
 ## Accessibility
 
 CodePulse follows accessibility-focused practices including:
@@ -312,6 +269,20 @@ CodePulse follows accessibility-focused practices including:
 
 Lighthouse accessibility testing achieved a score of **100**.
 
+## Accessibility Audit (WAVE)
+
+In addition to Lighthouse, the application was audited using the **WAVE Web Accessibility Evaluation Tool** on the live production deployment (https://codepulse-alpha.vercel.app/).
+
+**Results:**
+
+* 0 Errors
+* 0 Contrast Errors
+* 7 Alerts (non-blocking, reviewed manually)
+* 1 Feature, 20 Structural Elements, 15 ARIA attributes detected
+
+**Concrete improvement made based on audit findings:**
+
+The initial audit flagged a missing `lang` attribute and no identifiable page landmark regions. Based on this, I confirmed `lang="en"` was correctly set on the `<html>` element and wrapped the main page content in a `<main>` landmark inside `layout.tsx`. This gives screen reader users a clear, navigable page structure and improves compliance with WCAG 1.3.1 (Info and Relationships).
 
 ## Security
 
@@ -341,6 +312,51 @@ Risk + Categories + Findings
 Recommendations
 ```
 
+## Known Limitations & Future Improvements
+
+**Known Limitations:**
+
+* Analysis quality depends on the Gemini model's output and may occasionally miss edge cases in very large diffs.
+* No persistent history — each analysis is stateless and not saved between sessions.
+* Only supports pasted code, not direct GitHub PR/repo integration.
+* Rate limiting on the Gemini API is not currently handled with a queue or retry mechanism.
+
+**Future Improvements:**
+
+* Add GitHub PR integration to analyze diffs directly from a pull request URL.
+* Persist analysis history per user/session.
+* Add retry-with-backoff for Gemini API rate limits.
+* Expand test coverage to include the API route (`route.ts`) in addition to the Analyze page.
+
+## Deployment & Operation
+
+### Deployment Checklist
+
+- [x] Application builds successfully with `npm run build`
+- [x] Environment variables (`GEMINI_API_KEY`) configured in the Vercel dashboard, not committed to git
+- [x] `.env.local` excluded via `.gitignore`
+- [x] Production build tested locally with `npm run start` before deploy
+- [x] All tests passing before deploy (7/7)
+- [x] Lighthouse scores checked on the production build (not the dev server)
+- [x] Error states manually tested (invalid/empty input, simulated API failure)
+- [x] Live URL verified working after deploy
+- [x] Deployment Protection disabled on the production URL so it is publicly viewable
+
+**Signed off by:** Tehreem
+
+### How It Fails Safely
+
+* **Empty/invalid input:** The Analyze button is disabled and a validation message is shown if the code field is empty.
+* **API failure (network/server error):** A clear error message is displayed instead of a blank or frozen screen, and the user can retry without reloading the page.
+* **Missing/invalid API key:** The API route returns a structured error response, which the UI surfaces as a user-friendly message rather than a raw stack trace.
+* **Malformed AI response:** If Gemini's response isn't valid JSON after cleanup, the app catches the parsing error and shows a generic "analysis failed, please try again" message rather than crashing.
+
+### Rollback Plan & Monitoring
+
+**Rollback:** Deployment is managed via Vercel, which keeps a history of all previous deployments. If a new deploy introduces a critical bug, rollback is done by re-promoting the last known-good deployment from the Vercel dashboard (or redeploying from the last stable commit on `master`) — no manual server steps required.
+
+**Monitoring:** Currently monitored manually via Vercel's built-in deployment logs and runtime error logs.
+
 ## Repository
 
 GitHub:
@@ -356,11 +372,10 @@ CodePulse is a functional AI-enhanced frontend application with:
 * Error handling
 * Loading states
 * Automated tests
-* Accessibility validation
+* Accessibility validation (Lighthouse + WAVE)
 * Lighthouse performance testing
 * Production build support
 
 ## License
 
 This project was created as a frontend engineering project and is intended for educational and portfolio purposes.
-
