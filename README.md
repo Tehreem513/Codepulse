@@ -231,14 +231,14 @@ Users don't just need to know that something failed — they need to understand 
 
 ## Performance & Quality
 
-The application was tested using Google Lighthouse on both mobile and desktop configurations.
+The application was tested using Google Lighthouse directly on the live production deployment (https://codepulse-alpha.vercel.app/), on both mobile and desktop configurations.
 
 ### Mobile Lighthouse Results
 
 | Category       | Score |
 | -------------- | ----: |
-| Performance    |    88 |
-| Accessibility  |   100 |
+| Performance    |    91 |
+| Accessibility  |    95 |
 | Best Practices |   100 |
 | SEO            |   100 |
 
@@ -247,13 +247,13 @@ The application was tested using Google Lighthouse on both mobile and desktop co
 | Category       | Score |
 | -------------- | ----: |
 | Performance    |   100 |
-| Accessibility  |   100 |
+| Accessibility  |    95 |
 | Best Practices |   100 |
 | SEO            |   100 |
 
-The mobile Performance score meets the project requirement of **85 or higher**.
+The mobile Performance score exceeds the project target of **90+**.
 
-Both mobile and desktop testing achieved a **100 Accessibility score**, with no automated WCAG AA violations detected by Lighthouse.
+No automated WCAG AA violations were detected by Lighthouse on either configuration.
 
 ## Accessibility
 
@@ -267,7 +267,7 @@ CodePulse follows accessibility-focused practices including:
 * Clear heading hierarchy
 * Accessible navigation
 
-Lighthouse accessibility testing achieved a score of **100**.
+Lighthouse accessibility testing on the live deployment achieved a score of **95**.
 
 ## Accessibility Audit (WAVE)
 
